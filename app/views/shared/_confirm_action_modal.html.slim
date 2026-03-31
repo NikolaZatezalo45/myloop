@@ -1,0 +1,11 @@
+.modal.fade id="confirmActionModal#{object.id}" tabindex="-1" aria-labelledby="confirmActionModalLabel#{object.id}" aria-hidden="true"
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5.modal-title id="confirmActionModalLabel#{object.id}" = modal_title
+        button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+      .modal-body
+        p = modal_message
+      .modal-footer.d-flex.justify-content-between
+        button.btn.btn-sm.btn-secondary type="button" data-bs-dismiss="modal" Cancel
+        = button_to modal_button_text, url, method: modal_method, class: modal_button_class

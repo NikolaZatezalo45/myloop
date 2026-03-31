@@ -1,0 +1,2 @@
+module Solo::DashboardHelper
+end

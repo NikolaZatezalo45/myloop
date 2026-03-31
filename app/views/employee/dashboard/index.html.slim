@@ -1,0 +1,28 @@
+.container
+  .row.justify-content-center
+    .col-md-8
+      .card.shadow-sm
+        .card-body  
+          h2.text-center #{current_user.full_name}'s Dashboard
+
+  / Clock In/Out Card Section
+  .row.justify-content-center
+    / Admins Card
+    .col-md-8.mt-4
+      .card.p-4.shadow-sm
+        - if @recent_log
+          .svg-container.mt-3
+            = image_tag "clock-in.svg", class: "svg-clock-in", width: "200", height: "200"
+          = button_to "Clock Out", log_path(@recent_log), method: :patch, class: "btn btn-danger w-100 mt-3"
+          / Clocked-in status message
+          .alert.alert-success.mt-3 style="text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;"
+            h4 You are currently clocked in!
+            p
+              | Clocked in at:
+              b= @recent_log.clock_in.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M")
+        - else
+          = form_with url: logs_path, method: :post, class: "w-100" do |f|
+            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "Choose a Client" }, class: "form-control enhanced-dropdown"
+            .svg-container.mt-3
+              = image_tag "beach.png", class: "beach", width: "300", height: "300"
+            = f.submit "Clock In", class: "btn btn-success w-100 mt-3"

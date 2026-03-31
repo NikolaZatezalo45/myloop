@@ -1,0 +1,35 @@
+.container
+  .row.justify-content-center
+    .col-md-8
+      .card.mb-4.shadow-sm
+        .card-body
+          h1.text-center.mb-4 Edit Client
+
+          - if @client.errors.any?
+            .alert.alert-danger
+              h4.alert-heading Form Errors
+              ul
+                - @client.errors.full_messages.each do |message|
+                  li = message
+
+          = simple_form_for [:admin, @business, @client], url: admin_business_client_path(@business, @client), method: :patch, data: { turbo: false } do |f|
+            = f.input :full_name, label: "Full Name", autofocus: true
+            = f.input :cell_number, label: "Cell Number", input_html: { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" }
+            = f.input :supervisor_cell_number, label: "Supervisor Number", input_html: { class: "form-control" }
+
+            .d-grid
+              = f.button :submit, "Save Changes", class: "btn btn-primary"
+
+          hr
+
+          .d-grid.mt-3
+            = link_to 'Delete', '#', class: "btn btn-outline-danger btn-sm w-100 text-center", data: { bs_toggle: "modal", bs_target: "#confirmActionModal#{@client.id}" }
+
+            == render 'shared/confirm_action_modal',
+              object: @client,
+              url: admin_business_client_path(@business, @client),
+              modal_title: "Confirm Deletion",
+              modal_message: "Are you sure you want to delete this client? If you do, all assignments with their employees will be reset. You can still restore this client throught the dashbaord.",
+              modal_button_text: "Delete client",
+              modal_method: :delete,
+              modal_button_class: "btn btn-danger"

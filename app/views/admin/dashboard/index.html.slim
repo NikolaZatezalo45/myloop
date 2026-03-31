@@ -1,0 +1,105 @@
+.container
+  .row.justify-content-center
+    .col-md-8
+      .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
+        .card-body
+          h2.text-center #{current_user.full_name}'s Dashboard
+
+  .row.justify-content-center
+    / Admins Card
+    .col-md-8
+      .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
+        h3 class=(@deleted ? "text-danger" : "") Admins
+        - if @admins.any?
+          ul.list-group
+            - @admins.each do |admin|
+              li.list-group-item.d-flex.justify-content-between.align-items-center
+                = admin.full_name
+                - if @deleted
+                  = link_to 'Restore', '#', class: "btn btn-outline-success btn-sm w-50 text-center", data: { bs_toggle: "modal", bs_target: "#confirmActionModal#{admin.id}" }
+                  == render 'shared/confirm_action_modal',
+                    object: admin,
+                    url: restore_admin_business_admin_path(@business, admin),
+                    modal_title: "Confirm Restore",
+                    modal_message: "Are you sure you want to restore this admin?",
+                    modal_button_text: "Restore Admin",
+                    modal_method: :patch,
+                    modal_button_class: "btn btn-success"
+                - else
+                  = link_to "Edit", edit_admin_business_admin_path(@business, admin), class: "btn btn-sm btn-secondary flex-shrink-0"
+        - else
+          p.text-secondary No other admins yet.
+
+        - unless @deleted
+          .d-grid.mt-3
+            = link_to "Add admin", new_admin_business_admin_path(@business), class: "btn btn-primary btn-block"
+        .d-grid.mt-3
+          = link_to(@deleted ? "Back to dashboard" : "View deleted users", 
+            @deleted ? admin_business_dashboard_path(@business) : admin_business_dashboard_path(@business, view: "deleted"),
+            class: "btn btn-secondary px-4 py-2 fw-bold")
+
+
+    / Employees Card
+    .col-md-8
+      .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
+        h3 class=(@deleted ? "text-danger" : "") Employees
+        - if @employees.any?
+          ul.list-group
+            - @employees.each do |employee|
+              li.list-group-item.d-flex.justify-content-between.align-items-center
+                = employee.full_name
+                - if @deleted
+                  = link_to 'Restore', '#', class: "btn btn-outline-success btn-sm w-50 text-center", data: { bs_toggle: "modal", bs_target: "#confirmActionModal#{employee.id}" }
+                  == render 'shared/confirm_action_modal',
+                    object: employee,
+                    url: restore_admin_business_employee_path(@business, employee),
+                    modal_title: "Confirm Restore",
+                    modal_message: "Are you sure you want to restore this employee?",
+                    modal_button_text: "Restore Employee",
+                    modal_method: :patch,
+                    modal_button_class: "btn btn-success"
+                - else
+                  = link_to "Edit", edit_admin_business_employee_path(@business, employee), class: "btn btn-sm btn-secondary flex-shrink-0"
+        - else
+          p.text-secondary No employees yet.
+
+        - unless @deleted
+          .d-grid.mt-3
+            = link_to "Add employee", new_admin_business_employee_path(@business), class: "btn btn-primary btn-block"
+
+    / Clients Card
+    .col-md-8
+      .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
+        h3 class=(@deleted ? "text-danger" : "") Clients
+        - if @clients.any?
+          ul.list-group
+            - @clients.each do |client|
+              li.list-group-item.d-flex.justify-content-between.align-items-center
+                = client.full_name
+                - if @deleted
+                  = link_to 'Restore', '#', class: "btn btn-outline-success btn-sm w-50 text-center", data: { bs_toggle: "modal", bs_target: "#confirmActionModal#{client.id}" }
+                  == render 'shared/confirm_action_modal',
+                    object: client,
+                    url: restore_admin_business_client_path(@business, client),
+                    modal_title: "Confirm Restore",
+                    modal_message: "Are you sure you want to restore this client?",
+                    modal_button_text: "Restore Client",
+                    modal_method: :patch,
+                    modal_button_class: "btn btn-success"
+                - else
+                  = link_to "Edit", edit_admin_business_client_path(@business, client), class: "btn btn-sm btn-secondary flex-shrink-0"
+        - else
+          p.text-secondary No clients yet. Add some to start tracking lessons.
+
+        - unless @deleted
+          .d-grid.mt-3
+            = link_to "Add clients", new_admin_business_client_path(@business), class: "btn btn-primary btn-block"
+
+    / Assignments Card
+    - unless @deleted
+      .col-md-8
+        .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
+          h3 class=(@deleted ? "text-danger" : "") Manage Assignments
+          p.text-secondary Assign clients to employees.
+          .d-grid
+            = link_to "Assign clients", admin_business_assignments_path(@business), class: "btn btn-success btn-block"

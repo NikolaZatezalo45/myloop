@@ -1,0 +1,31 @@
+<div class="container d-flex justify-content-center align-items-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="text-center mb-4">Change Your PIN</h2>
+
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+          <%# Display error messages if any %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <%# Ensure the reset_password_token is present in the form %>
+          <%= f.hidden_field :reset_password_token, value: params[:reset_password_token] %>
+
+          <div class="mb-3">
+            <%= f.label :password, "New PIN", class: "form-label" %>
+            <%= f.password_field :password, autofocus: true, class: "form-control", required: true, inputmode: "numeric", pattern: "[0-9]*" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, "Confirm New PIN", class: "form-label" %>
+            <%= f.password_field :password_confirmation, class: "form-control", required: true, inputmode: "numeric", pattern: "[0-9]*" %>
+          </div>
+
+          <div class="d-grid">
+            <%= f.submit "Change My PIN", class: "btn btn-primary btn-lg" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

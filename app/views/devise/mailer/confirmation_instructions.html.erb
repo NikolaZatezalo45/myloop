@@ -1,0 +1,9 @@
+<p>Welcome <%= @resource.full_name %>!</p>
+
+<p>Thank you for signing up with our service using the phone number <%= @resource.cell_number %>.</p>
+
+<p>You can confirm your account through the link below:</p>
+
+<p><%= link_to 'Confirm my account', confirmation_url(@resource, confirmation_token: @token) %></p>
+
+<p>If you did not sign up for this account, please ignore this.</p>

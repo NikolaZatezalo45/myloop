@@ -1,0 +1,7 @@
+<p>Hello <%= @resource.full_name %>!</p>
+
+<% if @resource.try(:unconfirmed_cell_number?) %>
+  <p>We're contacting you to notify you that your phone number is being changed to <%= @resource.unconfirmed_cell_number %>.</p>
+<% else %>
+  <p>We're contacting you to notify you that your account phone number has been updated to <%= @resource.cell_number %>.</p>
+<% end %>

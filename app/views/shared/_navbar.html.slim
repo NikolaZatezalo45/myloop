@@ -1,0 +1,32 @@
+nav.navbar.bg-primary.shadow
+  .container-fluid.d-flex.justify-content-between.align-items-center
+    = link_to root_path do
+      = image_tag "myloop_logo.png", alt: "MyLoop", class: "myloop-image"
+
+    - if user_signed_in?
+      ul.navbar-nav.d-flex.align-items-center.gap-3.mb-0
+        - if current_user.admin?
+          li.nav-item
+            - if current_user.business_id.present?
+              - if current_page?(admin_business_dashboard_path(business_id: current_user.business_id))
+                = link_to "View Logs", admin_logs_path, class: "btn btn-outline-light px-3 py-2 fw-bold align-button"
+              - else
+                = link_to "Dashboard", admin_business_dashboard_path(business_id: current_user.business_id), class: "btn btn-outline-light px-3 py-2 fw-bold align-button"
+            - else
+              li.nav-item
+                span.text-warning Dashboard Unavailable (No Business Linked)
+
+        - elsif current_user.employee?
+          li.nav-item
+            - if current_page?(employee_dashboard_path)
+              = link_to "View Logs", logs_path, class: "btn btn-outline-light px-3 py-2 fw-bold align-button"
+            - else
+              = link_to "Dashboard", employee_dashboard_path, class: "btn btn-outline-light px-3 py-2 fw-bold align-button"
+
+      = button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn btn-outline-light btn-sm"
+
+    - else
+      ul.navbar-nav.d-flex.align-items-center.gap-3.mb-0
+        li.nav-item
+          = link_to "what we do", about_path, class: "btn btn-outline-light px-3 py-2 fw-bold align-button"
+      = link_to "Sign In", new_user_session_path, class: "btn btn-outline-light btn-sm"

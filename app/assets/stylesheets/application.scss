@@ -1,0 +1,284 @@
+@import "bootstrap";
+// Navbar Styling
+.navbar-brand {
+  font-size: 1.5rem;
+}
+
+.navbar-nav {
+  margin-bottom: 0; /* Ensure no extra margin pushes content */
+}
+
+.align-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem; /* Keeps the button height consistent */
+  padding: 0 1rem; /* Consistent padding */
+}
+
+@media (min-width: 992px) {
+  /* Desktop view (col-md-8 equivalent) */
+  .align-button {
+    width: 200px; /* Equivalent to col-md-8 */
+  }
+}
+
+.container-fluid {
+  display: flex;
+  align-items: center; /* Vertically align all elements */
+  justify-content: space-between;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// Body and Container Styling
+body {
+  font-family: "Inter", Arial, sans-serif; // Modern font for better readability
+  color: #333;
+  margin: 0;
+  overflow-x: hidden; /* Prevent horizontal scrolling */
+  box-sizing: border-box; /* Ensure consistent box-sizing */
+  line-height: 1.6;
+  background-color: #0056b3;
+  background-image: url("protruding-squares");
+}
+
+.row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.container {
+  max-width: 1200px;
+  padding: 20px;
+  margin: auto;
+}
+
+.container.auth-container {
+  margin-top: 20px; // Adjust spacing for login/sign-up pages
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  width: 100%; /* Ensure the card fills the container */
+}
+.bg-light-red {
+  background-color: #ffe6e6;
+}
+.text-danger {
+  color: #dc3545;
+}
+// Utility Class for Aligning Cards to Top
+.align-top {
+  margin-top: 10px !important; // Align cards closer to the top on smaller screens
+}
+
+// Button Styling
+.btn {
+  font-weight: 600;
+  padding: 8px 15px;
+  border-radius: 5px;
+
+  &.btn-primary {
+    background-color: #0056b3;
+    border-color: #004a9f;
+    &:hover {
+      background-color: #004a9f;
+      border-color: #003d8c;
+    }
+  }
+
+  &.btn-secondary {
+    background-color: #6c757d;
+    border-color: #5a6268;
+    &:hover {
+      background-color: #5a6268;
+      border-color: #495057;
+    }
+  }
+
+  &.btn-warning {
+    background-color: #ffc107;
+    border-color: #e0a800;
+    &:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+    }
+  }
+
+  &.btn-danger {
+    background-color: #dc3545;
+    border-color: #c82333;
+    &:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+    }
+  }
+
+  &.navbar-button {
+    font-weight: 500;
+    color: white;
+    background-color: #6c757d;
+    padding: 8px 15px;
+    &:hover {
+      background-color: #5a6268;
+    }
+  }
+}
+
+// Alert Styling
+.flash-alert {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1050;
+  min-width: 300px;
+  max-width: 500px;
+  padding: 15px;
+  border-radius: 5px;
+  animation: fadeOut 3s forwards;
+
+  &.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+  }
+
+  &.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding-top: 15px; // Reduce padding on smaller screens
+  }
+
+  h1.text-primary {
+    font-size: 1.5rem; // Scale down the heading font size
+  }
+
+  .btn.btn-primary {
+    width: 100%; // Make button full-width for mobile
+  }
+}
+
+@media (max-width: 576px) {
+  h1,
+  h2,
+  h3 {
+    font-size: 1.2rem;
+  }
+
+  .container {
+    padding: 5px; /* Add padding to prevent edge collisions */
+  }
+  .col-md-8 {
+    padding: 0px;
+    padding-bottom: 10px;
+  }
+  .card {
+    border-radius: 8px;
+    margin: 0px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  }
+}
+
+//------------ Dropdown client ------------
+.enhanced-dropdown {
+  border-radius: 5px; /* Rounded corners */
+  padding: 10px; /* Add padding inside */
+  font-size: 16px; /* Adjust font size */
+  background-color: #f8f9fa; /* Light background for better contrast */
+  color: #212529; /* Text color */
+  transition: all 0.3s ease; /* Smooth hover transition */
+}
+
+.enhanced-dropdown:focus {
+  border-color: #0056b3; /* Darker blue border on focus */
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Add subtle shadow on focus */
+  background-color: #e9ecef; /* Slightly darker background on focus */
+}
+
+.enhanced-dropdown:hover {
+  background-color: #e9ecef; /* Change background on hover */
+  border-color: #0056b3; /* Change border on hover */
+}
+
+//------------ Employee dash client ------------
+.svg-container {
+  display: flex;
+  justify-content: center;
+}
+
+.svg-clock-in,
+.beach {
+  max-width: 100%; /* Make sure images are responsive */
+  height: auto; /* Maintain aspect ratio */
+}
+
+.enhanced-dropdown {
+  width: 100%; /* Make dropdown fill the card width */
+}
+
+//------------ Admin Dashboard ------------
+
+.list-group-item .btn-sm {
+  max-width: 90px; /* Ensure buttons have a minimum width */
+  text-align: center; /* Center align text in the button */
+}
+
+/* Status Badges */
+.badge {
+  display: inline-flex; /* Keeps it inline but with flexbox properties */
+  justify-content: center; /* Centers text horizontally */
+  align-items: center; /* Centers text vertically */
+  width: 100%;
+  height: 40px;
+  padding: 0; /* Remove padding to keep uniform dimensions */
+  font-size: 0.85rem; /* Adjust font size for better readability */
+  font-weight: bold; /* Keep the text bold */
+  border-radius: 0.375rem; /* Slightly more rounded corners for a modern look */
+  text-transform: uppercase; /* Keep the text uppercase */
+  text-align: center; /* Ensures text stays centered */
+  line-height: 1; /* Prevents text stretching vertically */
+  vertical-align: middle; /* Aligns the badge vertically in the row */
+}
+
+.badge-success {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.badge-warning {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.badge-danger {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.myloop-image {
+  width: 60px; /* Adjust size as needed */
+  height: auto; /* Maintain aspect ratio */
+}

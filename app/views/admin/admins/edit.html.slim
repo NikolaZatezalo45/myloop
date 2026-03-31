@@ -1,0 +1,34 @@
+.container
+  .row.justify-content-center
+    .col-md-8
+      .card.mb-4.shadow-sm
+        .card-body
+          h1.text-center.mb-4 Edit Admin
+
+          - if @admin.errors.any?
+            .alert.alert-danger
+              h4.alert-heading Form Errors
+              ul
+                - @admin.errors.full_messages.each do |message|
+                  li = message
+
+          = simple_form_for [:admin, @business, @admin], url: admin_business_admin_path(@business, @admin), method: :patch, data: { turbo: false } do |f|
+            = f.input :full_name, label: "Full Name", autofocus: true
+            = f.input :cell_number, label: "Cell Number", input_html: { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" }
+
+            .d-grid
+              = f.button :submit, "Save Changes", class: "btn btn-primary"
+
+          hr
+
+          .d-grid.mt-3
+            = link_to 'Delete', '#', class: "btn btn-outline-danger btn-sm w-100 text-center", data: { bs_toggle: "modal", bs_target: "#confirmActionModal#{@admin.id}" }
+
+            == render 'shared/confirm_action_modal',
+              object: @admin,
+              url: admin_business_admin_path(@business, @admin),
+              modal_title: "Confirm Deletion",
+              modal_message: "Are you sure you want to delete this admin?",
+              modal_button_text: "Delete Admin",
+              modal_method: :delete,
+              modal_button_class: "btn btn-danger"

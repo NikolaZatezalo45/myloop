@@ -1,0 +1,17 @@
+.container
+  .row.justify-content-center
+    .col-md-8
+      .card.mb-4.shadow-sm
+        .card-body
+          h1.text-center.mb-4 Register Your Business
+
+          = simple_form_for @business, url: businesses_path do |f|
+            - if @business.errors.any?
+              .alert.alert-danger
+                ul
+                  - @business.errors.full_messages.each do |message|
+                    li = message
+
+            = f.input :name, label: "Business Name"
+            .d-flex.justify-content-between
+              = f.button :submit, "Register Business", class: "btn btn-primary"

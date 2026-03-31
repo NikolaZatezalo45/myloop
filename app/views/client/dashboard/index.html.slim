@@ -1,0 +1,74 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-4 #{current_user.full_name}'s Dashboard
+      = form_with url: client_dashboard_path, method: :get, local: true, class: "mb-4" do |f|
+        .row.mb-3
+          .col-md-3
+            = f.label :start_date, "Start Date", class: "form-label"
+            = f.date_field :start_date, class: "form-control", value: params[:start_date]
+          .col-md-3
+            = f.label :end_date, "End Date", class: "form-label"
+            = f.date_field :end_date, class: "form-control", value: params[:end_date]
+          .col-md-3
+            = f.label :confirmed_by_supervisor, "Status", class: "form-label"
+            = f.select :confirmed_by_supervisor, [["All", ""], ["Confirmed", "true"], ["Denied", "false"], ["Pending", "nil"]], { selected: params[:confirmed_by_supervisor] }, class: "form-control"
+        .row.mt-3
+          .col-12.col-md-6.mb-3.mb-md-0
+            = f.submit "Filter", class: "btn btn-primary w-100"
+          .col-12.col-md-6
+            = link_to "Reset Filter", client_dashboard_path, class: "btn btn-secondary w-100"
+
+      / Logs Table (Mobile View)
+      - if @logs.any?
+        .d-md-none
+          - @logs.each do |log|
+            .card.shadow-sm.mb-3 class=("status-#{log.confirmed_by_supervisor.nil? ? 'pending' : (log.confirmed_by_supervisor ? 'confirmed' : 'denied')}")
+              .card-body
+                p
+                  strong Service Provider: 
+                  | #{log.user&.full_name || "N/A"}
+                p
+                  strong Clock In: 
+                  | #{log.clock_in.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M")}
+                p
+                  strong Clock Out: 
+                  | #{log.clock_out ? log.clock_out.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M") : "Currently Clocked In"}
+                p
+                  span.badge class=("badge-#{log.confirmed_by_supervisor.nil? ? 'warning' : (log.confirmed_by_supervisor ? 'success' : 'danger')}")
+                    = log.confirmed_by_supervisor.nil? ? "Pending" : (log.confirmed_by_supervisor ? "Confirmed" : "Denied")
+
+        / Desktop Table View
+        .d-none.d-md-block
+          .table-responsive
+            table.table.table-striped.table-bordered
+              thead
+                tr
+                  th Service Provider
+                  th Clock In
+                  th Clock Out
+                  th Status
+              tbody
+                - @logs.each do |log|
+                  tr class=("status-#{log.confirmed_by_supervisor.nil? ? 'pending' : (log.confirmed_by_supervisor ? 'confirmed' : 'denied')}")
+                    td = log.user&.full_name || "N/A"
+                    td = log.clock_in.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M")
+                    td = log.clock_out ? log.clock_out.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M") : "Currently Clocked In"
+                    td
+                      span.badge class=("badge-#{log.confirmed_by_supervisor.nil? ? 'warning' : (log.confirmed_by_supervisor ? 'success' : 'danger')}")
+                        = log.confirmed_by_supervisor.nil? ? "Pending" : (log.confirmed_by_supervisor ? "Confirmed" : "Denied")
+
+        / Pagination Section
+        .d-flex.align-items-center.justify-content-center.pag-bar.mt-5
+          == pagy_bootstrap_nav(@pagy)
+      - else
+        .alert.alert-warning.text-center.mt-3
+          p No results found for the current filters.
+
+  .card.shadow-sm.mt-2
+    .card-body
+      = form_with url: client_dashboard_path(format: :csv), method: :get, local: true do |f|
+        = hidden_field_tag :start_date, params[:start_date]
+        = hidden_field_tag :end_date, params[:end_date]
+        = hidden_field_tag :confirmed_by_supervisor, params[:confirmed_by_supervisor]
+        = f.submit "Export CSV", class: "btn btn-secondary w-100"

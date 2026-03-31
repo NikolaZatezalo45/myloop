@@ -1,0 +1,27 @@
+.container.d-flex.justify-content-center.align-items-center
+  .row.justify-content-center
+    .col-md-8.text-center.position-relative
+      .card.shadow-lg
+        .card-body
+          h1.text-primary.mb-3 What we do
+          p.text-start.mb-3 
+            | As an admin, you are responsible for creating and managing accounts for both clients and employees. Upon account creation, clients and employees receive a WhatsApp message containing their unique PIN, which they can use to securely log into their profiles.
+          
+          p.text-start.mb-3 
+            | Employees are provided with an intuitive interface, where they can select from a dropdown menu of clients assigned to them. They can initiate a session with the selected client and, upon completion, clock out. Once the session is concluded, a WhatsApp notification is automatically sent for verification—either to the client’s designated supervisor or directly to the client if no supervisor is assigned. This ensures a seamless and transparent confirmation process, effectively "closing the loop."
+
+          p.text-start.mb-3 
+            | Clients also have access to their own profiles, where they can log in to review all their sessions, providing them with complete visibility. Similarly, employees can log in to view and manage all their recorded sessions, enabling efficient session tracking.
+
+          p.text-start.mb-3 
+            | Admins benefit from a comprehensive view of the entire business, including both employees and clients, while employees and clients are limited to viewing and managing their respective sections. This hierarchical approach ensures streamlined operations, clarity, and accountability across all user roles.
+
+          p.text-start.mb-3.text-primary.fw-bold
+            | *Install the app for a better experience. Access your profile, manage sessions, and stay connected on the go!*
+
+          hr
+
+          .d-flex.justify-content-between.gap-2
+            button.btn.btn-success.w-50 data-controller="pwa-install" data-action="pwa-install#installApp" data-pwa-install-target="installButton"
+              | Install App
+            = link_to "Continue", new_user_session_path, class: "btn btn-primary w-50"

@@ -1,0 +1,10 @@
+.container.d-flex.justify-content-center.align-items-center
+  .row.justify-content-center
+    .col-md-8.text-center.position-relative
+      .card.shadow-lg
+        .card-body
+          = image_tag "myloop_logo.png", alt: "MyLoop Logo", class: "mb-3", style: "width: 150px; max-width: 100%;"
+          h1.mb-2 Welcome to MyLoop!
+          p.lead.text-muted.mb-3 The easiest way to track and manage your team's hours and attendance.
+          hr
+          = link_to "Continue", new_user_session_path, class: "btn btn-primary btn-lg mt-3"
