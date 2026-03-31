@@ -32,7 +32,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 gem "slim-rails"
 gem "devise"
-gem "bootstrap", "~> 5.3.3"
+gem "bootstrap", "~> 5.3.8"
 gem "sassc-rails"
 gem "pry-byebug"
 gem "simple_form"
