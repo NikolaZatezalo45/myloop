@@ -14,6 +14,10 @@
 
           = form_with model: [:admin, @log], data: { turbo: false }, local: true, html: { data: { controller: "set-end-time" } } do |f|
             .mb-3
+              = f.label :subject, class: "form-label"
+              = f.select :subject, [["— Select subject —", nil]] + User::SUBJECTS, {}, class: "form-control"
+
+            .mb-3
               = f.label :clock_in, class: "form-label"
               = f.datetime_local_field :clock_in, value: @log.clock_in&.strftime('%Y-%m-%dT%H:%M'), class: "form-control", data: { action: "input->set-end-time#updateEndTime" }
 

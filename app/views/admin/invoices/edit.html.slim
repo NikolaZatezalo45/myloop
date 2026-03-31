@@ -1,0 +1,76 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-4 Edit #{@invoice.invoice_number}
+
+      = form_with url: admin_invoice_path(@invoice), method: :patch, id: "invoice-edit-form", data: { turbo: false } do |f|
+
+        .row.mb-3
+          .col-sm-6
+            label.form-label Bill To
+            = text_field_tag "invoice[bill_to]", @invoice.billed_to, class: "form-control"
+          .col-sm-6
+            label.form-label Status
+            = select_tag "invoice[status]",
+                options_for_select(Invoice.statuses.keys.map { |s| [s.capitalize, s] }, @invoice.status),
+                class: "form-select"
+
+        .row.mb-3
+          .col-sm-6
+            label.form-label Invoice #
+            = text_field_tag "invoice[invoice_number]", @invoice.invoice_number, class: "form-control"
+          .col-sm-6
+            label.form-label Invoice Date
+            = date_field_tag "invoice[invoice_date]", @invoice.invoice_date, class: "form-control"
+
+        h5.mt-4.mb-3 Sessions
+
+        .table-responsive
+          table.table.table-striped.table-bordered
+            thead
+              tr
+                th Student
+                th Date
+                th Employee
+                th Subject
+                th Clock In
+                th Clock Out
+                th Duration
+                th.text-end Amount (R)
+                th style="width: 1%"
+            tbody
+              - @invoice.invoice_logs.each do |il|
+                - log = il.log
+                - duration_mins = ((log.clock_out - log.clock_in) / 60).round
+                tr
+                  td = log.client.full_name
+                  td = log.clock_in.in_time_zone("Pretoria").to_date.strftime("%d %b %Y")
+                  td = log.user.full_name
+                  td
+                    = select_tag "logs[#{log.id}][subject]",
+                        options_for_select([["—", nil]] + User::SUBJECTS, log.subject),
+                        class: "form-select form-select-sm",
+                        style: "min-width: 120px"
+                  td = log.clock_in.in_time_zone("Pretoria").strftime("%H:%M")
+                  td = log.clock_out.in_time_zone("Pretoria").strftime("%H:%M")
+                  td = "#{duration_mins / 60}h #{duration_mins % 60}m"
+                  td
+                    = number_field_tag "logs[#{log.id}][amount]", il.amount,
+                        class: "form-control form-control-sm text-end",
+                        style: "min-width: 90px",
+                        min: 0, step: "0.01", required: true
+                  td.text-center
+                    / Button associated with its own remove form via the form= attribute — avoids nested forms
+                    button type="submit" form="remove-#{il.id}" class="btn btn-outline-danger btn-sm px-2 py-0 lh-lg" ×
+
+        .row.mt-4.g-2
+          .col-6.col-md-4
+            = link_to "Cancel", admin_invoice_path(@invoice), class: "btn btn-secondary w-100"
+          .col-6.col-md-4
+            = link_to "Add Sessions", add_sessions_admin_invoice_path(@invoice), class: "btn btn-outline-secondary w-100"
+          .col-12.col-md-4
+            = submit_tag "Save Changes", class: "btn btn-primary w-100"
+
+      / Remove forms live outside the main form — each button above references its form by id
+      - @invoice.invoice_logs.each do |il|
+        = form_with url: admin_invoice_log_path(il), method: :delete, id: "remove-#{il.id}", data: { turbo: false } do |f|

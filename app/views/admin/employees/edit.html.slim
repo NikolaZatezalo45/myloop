@@ -16,6 +16,14 @@
             = f.input :full_name, label: "Full Name", autofocus: true
             = f.input :cell_number, label: "Cell Number", input_html: { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" }
 
+            .mb-3
+              label.form-label Subjects Taught
+              .border.rounded.p-3
+                - User::SUBJECTS.each do |subject|
+                  .form-check
+                    = check_box_tag "user[subjects][]", subject, @employee.subjects.include?(subject), class: "form-check-input", id: "subject_#{subject.parameterize}"
+                    = label_tag "subject_#{subject.parameterize}", subject, class: "form-check-label"
+
             .d-grid
               = f.button :submit, "Save Changes", class: "btn btn-primary"
           hr

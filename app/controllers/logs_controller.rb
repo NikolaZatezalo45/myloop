@@ -24,7 +24,11 @@ class LogsController < ApplicationController
       redirect_to root_path, alert: "Client not found. Please select a valid client." and return
     end
 
-    @log = current_user.logs.build(clock_in: Time.current, client: client)
+    if params[:subject].blank?
+      redirect_to root_path(selected_client_id: params[:client_id]), alert: "Please select a subject before clocking in." and return
+    end
+
+    @log = current_user.logs.build(clock_in: Time.current, client: client, subject: params[:subject])
 
     if @log.save
       redirect_to root_path, notice: "Clocked in successfully with client #{client.full_name}!"

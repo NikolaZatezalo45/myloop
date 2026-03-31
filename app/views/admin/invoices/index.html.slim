@@ -1,0 +1,35 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-4 Invoices
+
+      .d-grid.mb-4
+        = link_to "New Invoice", new_admin_invoice_path, class: "btn btn-primary btn-lg w-100"
+
+      - if @invoices.any?
+        .table-responsive
+          table.table.table-striped.table-bordered
+            thead
+              tr
+                th Invoice #
+                th Client
+                th Date
+                th Total
+                th Status
+                th Actions
+            tbody
+              - @invoices.each do |invoice|
+                - badge_class = { "draft" => "warning", "sent" => "primary", "paid" => "success" }[invoice.status]
+                tr
+                  td = invoice.invoice_number
+                  td = invoice.billed_to
+                  td = invoice.invoice_date.strftime("%d %b %Y")
+                  td = number_to_currency(invoice.total, unit: "R ", separator: ".", delimiter: ",")
+                  td
+                    span class="badge bg-#{badge_class}" = invoice.status.capitalize
+                  td.d-flex.gap-2
+                    = link_to "View", admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm"
+                    = link_to "Edit", edit_admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm"
+      - else
+        .alert.alert-warning.text-center.mt-3
+          p No invoices yet.

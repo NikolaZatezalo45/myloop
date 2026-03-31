@@ -1,0 +1,92 @@
+- content_for :head do
+  meta name="turbo-cache-control" content="no-cache"
+
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-1 = @invoice.invoice_number
+      .text-center.mb-4
+        - badge_class = { "draft" => "warning", "sent" => "primary", "paid" => "success" }[@invoice.status]
+        span class="badge bg-#{badge_class}" = @invoice.status.capitalize
+
+      .row.mb-4
+        .col-sm-6
+          p.mb-1
+            strong Bill To:
+            |  #{@invoice.billed_to}
+        .col-sm-6.text-sm-end
+          p.mb-1
+            strong Invoice Date:
+            |  #{@invoice.invoice_date.strftime('%d %b %Y')}
+          p.mb-1
+            strong Invoice #:
+            |  #{@invoice.invoice_number}
+
+      .table-responsive
+        table.table.table-striped.table-bordered
+          thead
+            tr
+              th Student
+              th Date
+              th Employee
+              th Subject
+              th Clock In
+              th Clock Out
+              th Duration
+              th.text-end Amount
+          tbody
+            - @invoice.invoice_logs.each do |il|
+              - log = il.log
+              - duration_mins = ((log.clock_out - log.clock_in) / 60).round
+              tr
+                td = log.client.full_name
+                td = log.clock_in.in_time_zone("Pretoria").to_date.strftime("%d %b %Y")
+                td = log.user.full_name
+                td = log.subject.presence || "—"
+                td = log.clock_in.in_time_zone("Pretoria").strftime("%H:%M")
+                td = log.clock_out.in_time_zone("Pretoria").strftime("%H:%M")
+                td = "#{duration_mins / 60}h #{duration_mins % 60}m"
+                td.text-end = number_to_currency(il.amount, unit: "R ", separator: ".", delimiter: ",")
+          tfoot
+            tr
+              td colspan="7"
+                strong Total
+              td.text-end
+                strong = number_to_currency(@invoice.total, unit: "R ", separator: ".", delimiter: ",")
+
+      .row.mt-4.g-2
+        .col-12.col-md-2
+          = link_to "All Invoices", admin_invoices_path, class: "btn btn-secondary w-100"
+        .col-12.col-md-2
+          = link_to "Edit", edit_admin_invoice_path(@invoice), class: "btn btn-outline-secondary w-100"
+        .col-12.col-md-2
+          = link_to "Add Sessions", add_sessions_admin_invoice_path(@invoice), class: "btn btn-outline-secondary w-100"
+        .col-12.col-md-3
+          = link_to "Download PDF", download_admin_invoice_path(@invoice), class: "btn btn-primary w-100"
+        .col-12.col-md-3
+          button.btn.btn-success.w-100 data-bs-toggle="modal" data-bs-target="#whatsappModal"
+            | Send on WhatsApp
+
+/ WhatsApp send modal
+#whatsappModal.modal.fade tabindex="-1" aria-labelledby="whatsappModalLabel" aria-hidden="true"
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5#whatsappModalLabel.modal-title Send Invoice on WhatsApp
+        button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+      = form_with url: send_whatsapp_admin_invoice_path(@invoice), method: :post, data: { turbo: false } do |f|
+        .modal-body
+          p.text-muted.mb-3
+            | The invoice PDF will be sent to the recipient's WhatsApp number.
+          .mb-3
+            label.form-label for="recipient_phone" Recipient Phone Number
+            = text_field_tag :recipient_phone,
+                (@invoice.client&.supervisor_cell_number || @invoice.invoice_logs.first&.log&.client&.supervisor_cell_number),
+                id: "recipient_phone",
+                class: "form-control",
+                placeholder: "e.g. 0821234567",
+                required: true
+            .form-text Enter the parent/guardian's WhatsApp number.
+        .modal-footer
+          button.btn.btn-secondary type="button" data-bs-dismiss="modal" Cancel
+          = submit_tag "Send Now", class: "btn btn-success"

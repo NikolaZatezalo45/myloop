@@ -59,7 +59,7 @@ class Admin::EmployeesController < ApplicationController
   end
 
   def employee_params
-    params.require(:user).permit(:full_name, :cell_number)
+    params.require(:user).permit(:full_name, :cell_number, subjects: [])
   end
 
   def generate_pin

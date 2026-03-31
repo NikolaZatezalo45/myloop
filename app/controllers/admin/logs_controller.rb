@@ -64,7 +64,7 @@ class Admin::LogsController < ApplicationController
   private
 
   def log_params
-    params.require(:log).permit(:clock_in, :clock_out, :user_id, :client_id, :confirmed_by_supervisor, :send_whatsapp)
+    params.require(:log).permit(:clock_in, :clock_out, :user_id, :client_id, :confirmed_by_supervisor, :send_whatsapp, :subject)
   end
 
   def filter_params

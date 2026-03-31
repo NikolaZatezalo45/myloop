@@ -5,6 +5,9 @@ class Log < ApplicationRecord
   belongs_to :user, -> { with_deleted } # Employee association
   belongs_to :client, -> { with_deleted }, class_name: "User"
 
+  has_one :invoice_log, dependent: :destroy
+  has_one :invoice, through: :invoice_log
+
   # Validations
   validates :clock_in, presence: true
   validates :user, presence: true

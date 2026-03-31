@@ -1,6 +1,23 @@
 class User < ApplicationRecord
   acts_as_paranoid
 
+  SUBJECTS = [
+    "English",
+    "Afrikaans",
+    "Mathematics",
+    "Mathematics Literacy",
+    "Physical Sciences",
+    "Life Sciences",
+    "Accounting",
+    "Business Studies",
+    "Economics",
+    "Geography",
+    "History",
+    "Life Orientation",
+    "Computer Applications Technology",
+    "Information Technology"
+  ].freeze
+
   enum role: { admin: 0, employee: 1, client: 2 }
 
   # Associations

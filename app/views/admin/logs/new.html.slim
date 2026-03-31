@@ -22,6 +22,10 @@
               = f.select :client_id, options_from_collection_for_select(@clients, :id, :full_name), { prompt: "Select a Client" }, class: "form-control"
 
             .form-group.mb-3
+              = f.label :subject, class: "form-label"
+              = f.select :subject, [["— Select subject —", nil]] + User::SUBJECTS, {}, class: "form-control"
+
+            .form-group.mb-3
               = f.label :clock_in, class: "form-label"
               = f.datetime_local_field :clock_in, class: "form-control", data: { action: "input->set-end-time#updateEndTime" }
 
