@@ -26,7 +26,7 @@ class Admin::AssignmentsController < ApplicationController
       EmployeesClient.find_or_create_by!(employee: employee, client: client)
       redirect_to admin_business_assignments_path(@business), notice: "#{client.full_name} has been assigned to #{employee.full_name}."
     else
-      redirect_to admin_business_assignments_path(@business), alert: "Invalid employee or client selection."
+      redirect_to admin_business_assignments_path(@business), alert: "Invalid tutor or student selection."
     end
   end
 

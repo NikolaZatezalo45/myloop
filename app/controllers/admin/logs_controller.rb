@@ -42,7 +42,7 @@ class Admin::LogsController < ApplicationController
     @log = find_log
 
     unless @log.confirmed_by_supervisor.nil?
-      flash[:alert] = "This log has already been answered by the supervisor and cannot be modified or resent."
+      flash[:alert] = "This log has already been answered by the parent and cannot be modified or resent."
       redirect_to admin_logs_path and return
     end
 
@@ -64,7 +64,7 @@ class Admin::LogsController < ApplicationController
   private
 
   def log_params
-    params.require(:log).permit(:clock_in, :clock_out, :user_id, :client_id, :confirmed_by_supervisor, :send_whatsapp)
+    params.require(:log).permit(:clock_in, :clock_out, :user_id, :client_id, :confirmed_by_supervisor, :send_whatsapp, :subject)
   end
 
   def filter_params

@@ -1,0 +1,88 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-4 Business Settings
+
+      = form_with model: @business, url: admin_settings_path, method: :patch, data: { turbo: false } do |f|
+
+        h5.mb-3 Business Info
+        .row.mb-3
+          .col-sm-6
+            = f.label :name, "Business Name", class: "form-label"
+            = f.text_field :name, class: "form-control"
+          .col-sm-6
+            = f.label :owner_name, "Owner Name", class: "form-label"
+            = f.text_field :owner_name, class: "form-control", placeholder: "e.g. Tijana Sakota"
+
+        .row.mb-3
+          .col-sm-6
+            = f.label :phone, "Phone / WhatsApp", class: "form-label"
+            = f.text_field :phone, class: "form-control", placeholder: "e.g. 0625576892"
+          .col-sm-6
+            = f.label :email, "Email", class: "form-label"
+            = f.email_field :email, class: "form-control"
+
+        .mb-3
+          = f.label :banking_details, "Banking Details (shown on invoice PDF)", class: "form-label"
+          = f.text_area :banking_details, class: "form-control", rows: 4,
+              placeholder: "e.g. Account holder: Jane Smith\nNEDBANK Current Account\nAccount number: 1234567890\nBranch code: 198765\nPOP Reference: Child's name and surname"
+
+        hr.my-4
+
+        h5.mb-3 Logo
+        - if @business.logo.attached?
+          .mb-3
+            = image_tag @business.logo, height: 80, class: "border rounded p-2"
+        .mb-3
+          = f.label :logo, @business.logo.attached? ? "Replace Logo" : "Upload Logo", class: "form-label"
+          = f.file_field :logo, class: "form-control", accept: "image/*"
+          p.form-text PNG or JPG recommended. Displayed in the top-left of invoice PDFs.
+
+        .row.mt-4.g-2
+          .col-6
+            = link_to "Back to Dashboard", admin_business_dashboard_path(@business), class: "btn btn-secondary w-100"
+          .col-6
+            = f.submit "Save Settings", class: "btn btn-primary w-100"
+
+      hr.my-4
+
+      h5.mb-3 Grade Prices
+
+      - if @grade_prices.any?
+        .table-responsive.mb-3
+          table.table.table-sm.table-bordered.align-middle
+            thead.table-light
+              tr
+                th Grade
+                th Price (R)
+                th style="width: 1%"
+            tbody
+              - @grade_prices.each do |gp|
+                tr
+                  td = gp.grade_label
+                  td = number_to_currency(gp.price, unit: "R ", separator: ".", delimiter: ",")
+                  td.d-flex.gap-1
+                    = link_to "Edit", edit_admin_grade_price_path(gp), class: "btn btn-outline-secondary btn-sm"
+                    = button_to "×", admin_grade_price_path(gp), method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        data: { turbo_confirm: "Remove price for #{gp.grade_label}?" }
+      - else
+        p.text-muted.mb-3 No grade prices set yet.
+
+      - available_grades = (1..12).to_a - @grade_prices.map(&:grade)
+      - if available_grades.any?
+        = form_with model: [:admin, @grade_price], data: { turbo: false } do |f|
+          .row.g-2.align-items-end
+            .col-sm-4
+              = f.label :grade, "Grade", class: "form-label"
+              = f.select :grade,
+                  available_grades.map { |g| ["Grade #{g}", g] },
+                  { include_blank: "— Select —" },
+                  class: "form-select"
+            .col-sm-4
+              = f.label :price, "Price (R)", class: "form-label"
+              = f.number_field :price, class: "form-control", min: 0.01, step: "0.01", placeholder: "0.00"
+            .col-sm-4
+              = f.submit "Add Price", class: "btn btn-outline-primary w-100"
+      - else
+        p.text-muted.small All grades (1–12) have prices set.

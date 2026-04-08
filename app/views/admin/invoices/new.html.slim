@@ -1,0 +1,39 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-4 New Invoice
+
+      = form_with url: preview_admin_invoices_path, method: :post, data: { turbo: false } do |f|
+
+        .mb-3
+          label.form-label Bill To (parent / payer name)
+          = text_field_tag "invoice[bill_to]", nil, class: "form-control", placeholder: "e.g. Mrs Smith"
+
+        .mb-3
+          label.form-label Students
+          select name="invoice[client_ids][]" multiple="multiple" data-controller="tom-select" class="form-control"
+            - @clients.each do |client|
+              - label = client.grade ? "#{client.full_name} · Grade #{client.grade}" : client.full_name
+              option value=client.id = label
+
+        .row.mb-3
+          .col
+            label.form-label From
+            = date_field_tag "invoice[from_date]", nil, class: "form-control"
+          .col
+            label.form-label To
+            = date_field_tag "invoice[to_date]", nil, class: "form-control"
+
+        .row.mb-3
+          .col
+            label.form-label Invoice Date
+            = date_field_tag "invoice[invoice_date]", @invoice_date || Date.today, class: "form-control"
+          .col
+            label.form-label Invoice #
+            = text_field_tag "invoice[invoice_number]", @invoice_number, class: "form-control"
+
+        .row.mt-4.g-2
+          .col-6
+            = link_to "Cancel", admin_invoices_path, class: "btn btn-secondary w-100"
+          .col-6
+            = submit_tag "Find Sessions →", class: "btn btn-primary w-100"

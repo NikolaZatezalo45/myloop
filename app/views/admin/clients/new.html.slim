@@ -3,7 +3,7 @@
     .col-md-8
       .card.mb-4.shadow-sm
         .card-body
-          h1.text-center.mb-4 Add a new client
+          h1.text-center.mb-4 Add a new student
 
           - if @client.errors.any?
             .alert.alert-danger
@@ -15,10 +15,15 @@
           = simple_form_for [:admin, @business, @client], url: admin_business_clients_path(@business) do |f|
             = f.input :full_name, label: "Full name", autofocus: true
             = f.input :cell_number, label: "Cell number", input_html: { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" }
-            = f.input :supervisor_cell_number, label: "Supervisor number", input_html: { class: "form-control" }
+            = f.input :supervisor_cell_number, label: "Parent cell number", input_html: { class: "form-control" }
+            = f.input :parent_email, label: "Parent email", required: false, input_html: { class: "form-control", type: "email" }
+            = f.input :grade, label: "Grade", as: :select,
+                collection: (1..12).map { |g| ["Grade #{g}", g] },
+                include_blank: "— Select grade —",
+                input_html: { class: "form-select" }
 
             / Hidden fields
             = f.hidden_field :business_id, value: @business.id
 
             .d-grid
-              = f.button :submit, "Add client", class: "btn btn-primary", data: { turbo: false }
+              = f.button :submit, "Add student", class: "btn btn-primary", data: { turbo: false }

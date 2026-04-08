@@ -42,7 +42,25 @@ Rails.application.routes.draw do
 
   # Admin namespace
   namespace :admin do
+    resource :settings, only: [ :edit, :update ]
+    resources :grade_prices, only: [ :index, :new, :create, :edit, :update, :destroy ]
+    resources :invoice_logs, only: [ :destroy ]
     resources :logs
+    resources :invoices, only: [ :index, :new, :create, :show, :edit, :update, :destroy ] do
+      collection do
+        post :preview
+      end
+      member do
+        get  :download
+        get  :add_sessions
+        post :preview_add_sessions
+        patch :append_sessions
+        post :send_whatsapp
+        post :send_email
+        patch :mark_as_paid
+        patch :mark_as_partially_paid
+      end
+    end
     resources :businesses, only: [ :show ] do
       get "dashboard", to: "dashboard#index", as: :dashboard
       resources :assignments, only: [ :index, :create, :destroy ]
@@ -67,4 +85,7 @@ Rails.application.routes.draw do
 
   # confirmation on logs
   post "/twilio/webhook", to: "twilio#webhook"
+
+  # Public invoice PDF download — used in WhatsApp links
+  get "view-invoice", to: "invoice_pdfs#show", as: :public_invoice_pdf
 end

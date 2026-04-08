@@ -1,30 +1,30 @@
 .container
   .row.justify-content-center
-    / Assign Clients Card
+    / Assign Students Card
     .col-md-8
       .card.p-4.shadow-sm
-        h2.text-center Assign Clients
+        h2.text-center Assign Students
 
         = form_with url: admin_business_assignments_path(@business), method: :post, local: true, class: "mt-4" do |f|
           .form-group.mb-4.enhanced-dropdown
-            = f.label :employee_id, "Select an Employee", class: "form-label"
-            = f.collection_select :employee_id, @employees, :id, :full_name, { prompt: "Choose an Employee" }, class: "form-control"
+            = f.label :employee_id, "Select a Tutor", class: "form-label"
+            = f.collection_select :employee_id, @employees, :id, :full_name, { prompt: "Choose a Tutor" }, class: "form-control"
 
           .form-group.mb-4.enhanced-dropdown
-            = f.label :client_id, "Select a Client", class: "form-label"
-            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "Choose a Client" }, class: "form-control"
+            = f.label :client_id, "Select a Student", class: "form-label"
+            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "Choose a Student" }, class: "form-control"
 
           .d-grid
-            = f.submit "Assign Client", class: "btn btn-success btn-block"
+            = f.submit "Assign Student", class: "btn btn-success btn-block"
 
   .row.justify-content-center
-    / Employee Assignments Card
+    / Tutor Assignments Card
     - if @employees.any?
       - @employees.each do |employee|
         .col-md-8
           .card.mb-md-4.shadow-sm
             .card-body
-              h5 = "#{employee.full_name}'s Clients"
+              h5 = "#{employee.full_name}'s Students"
               - if employee.clients.any?
                 ul.list-group
                   - employee.employees_clients.each do |assignment|
@@ -33,9 +33,9 @@
                       = client.full_name
                       = button_to "Remove", admin_business_assignment_path(@business, assignment), method: :delete, class: "btn btn-sm btn-danger"
               - else
-                p.text-secondary No clients assigned.
+                p.text-secondary No students assigned.
     - else
       .col-md-8
         .card.mb-2.mb-md-4.shadow-sm
           .card-body
-            p.text-secondary No employees available for assignment.
+            p.text-secondary No tutors available for assignment.

@@ -14,7 +14,7 @@ class Admin::EmployeesController < ApplicationController
 
     if @employee.save
       send_pin_to_employee
-      redirect_to admin_business_dashboard_path(@business), notice: "Employee added successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Tutor added successfully!"
     else
       render :new
     end
@@ -25,7 +25,7 @@ class Admin::EmployeesController < ApplicationController
 
   def update
     if @employee.update(employee_params)
-      redirect_to admin_business_dashboard_path(@business), notice: "Employee updated successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Tutor updated successfully!"
     else
       render :edit
     end
@@ -34,17 +34,17 @@ class Admin::EmployeesController < ApplicationController
   def destroy
     if @employee.destroy # Soft delete the employee
       EmployeesClient.where(employee_id: @employee.id).destroy_all
-      redirect_to admin_business_dashboard_path(@business), notice: "Employee deleted successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Tutor deleted successfully!"
     else
-      redirect_to admin_business_dashboard_path(@business), alert: "Failed to delete the employee."
+      redirect_to admin_business_dashboard_path(@business), alert: "Failed to delete the tutor."
     end
   end
 
   def restore
     if @employee.restore # Restore the soft-deleted employee
-      redirect_to admin_business_dashboard_path(@business), notice: "Employee restored successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Tutor restored successfully!"
     else
-      redirect_to admin_business_dashboard_path(@business), alert: "Failed to restore the employee."
+      redirect_to admin_business_dashboard_path(@business), alert: "Failed to restore the tutor."
     end
   end
 
@@ -59,7 +59,7 @@ class Admin::EmployeesController < ApplicationController
   end
 
   def employee_params
-    params.require(:user).permit(:full_name, :cell_number)
+    params.require(:user).permit(:full_name, :cell_number, subjects: [])
   end
 
   def generate_pin

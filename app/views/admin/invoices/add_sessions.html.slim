@@ -1,0 +1,32 @@
+.container
+  .card.shadow-sm
+    .card-body
+      h2.text-center.mb-1 Add Sessions
+      p.text-center.text-muted.mb-4 = @invoice.invoice_number
+
+      = form_with url: preview_add_sessions_admin_invoice_path(@invoice), method: :post, data: { turbo: false } do |f|
+
+        .mb-3
+          label.form-label Students
+          .border.rounded.p-3
+            - if @clients.any?
+              - @clients.each do |client|
+                .form-check
+                  = check_box_tag "add_sessions[client_ids][]", client.id, false, class: "form-check-input", id: "client_#{client.id}"
+                  = label_tag "client_#{client.id}", client.full_name, class: "form-check-label"
+            - else
+              p.text-muted.mb-0 No students found.
+
+        .row.mb-3
+          .col
+            label.form-label From
+            = date_field_tag "add_sessions[from_date]", nil, class: "form-control"
+          .col
+            label.form-label To
+            = date_field_tag "add_sessions[to_date]", nil, class: "form-control"
+
+        .row.mt-4.g-2
+          .col-6
+            = link_to "← Back", admin_invoice_path(@invoice), class: "btn btn-secondary w-100"
+          .col-6
+            = submit_tag "Find Sessions →", class: "btn btn-primary w-100"
