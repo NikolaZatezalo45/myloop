@@ -14,12 +14,12 @@
 
           = form_with model: [:admin, @log], local: true, html: { data: { controller: "set-end-time" } } do |f|
             .form-group.mb-3
-              = f.label :user_id, "Employee", class: "form-label"
-              = f.select :user_id, options_from_collection_for_select(@employees, :id, :full_name), { prompt: "Select an Employee" }, class: "form-control"
+              = f.label :user_id, "Tutor", class: "form-label"
+              = f.select :user_id, options_from_collection_for_select(@employees, :id, :full_name), { prompt: "Select a Tutor" }, class: "form-control"
 
             .form-group.mb-3
-              = f.label :client_id, "Client", class: "form-label"
-              = f.select :client_id, options_from_collection_for_select(@clients, :id, :full_name), { prompt: "Select a Client" }, class: "form-control"
+              = f.label :client_id, "Student", class: "form-label"
+              = f.select :client_id, options_from_collection_for_select(@clients, :id, :full_name), { prompt: "Select a Student" }, class: "form-control"
 
             .form-group.mb-3
               = f.label :subject, class: "form-label"

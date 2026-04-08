@@ -43,9 +43,10 @@ Rails.application.routes.draw do
   # Admin namespace
   namespace :admin do
     resource :settings, only: [ :edit, :update ]
+    resources :grade_prices, only: [ :index, :new, :create, :edit, :update, :destroy ]
     resources :invoice_logs, only: [ :destroy ]
     resources :logs
-    resources :invoices, only: [ :index, :new, :create, :show, :edit, :update ] do
+    resources :invoices, only: [ :index, :new, :create, :show, :edit, :update, :destroy ] do
       collection do
         post :preview
       end
@@ -55,6 +56,9 @@ Rails.application.routes.draw do
         post :preview_add_sessions
         patch :append_sessions
         post :send_whatsapp
+        post :send_email
+        patch :mark_as_paid
+        patch :mark_as_partially_paid
       end
     end
     resources :businesses, only: [ :show ] do

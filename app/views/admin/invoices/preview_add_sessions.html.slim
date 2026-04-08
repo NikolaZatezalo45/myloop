@@ -14,7 +14,7 @@
                 th Include
                 th Student
                 th Date
-                th Employee
+                th Tutor
                 th Subject
                 th Clock In
                 th Clock Out
@@ -34,12 +34,15 @@
                   td = log.clock_out.in_time_zone("Pretoria").strftime("%H:%M")
                   td = "#{duration_mins / 60}h #{duration_mins % 60}m"
                   td
+                    - default_amount = @grade_defaults&.dig(log.id)
                     = number_field_tag "logs[#{log.id}][amount]",
-                        (@entered_amounts&.dig(log.id.to_s) || log.amount),
+                        default_amount,
                         class: "form-control form-control-sm text-end",
                         style: "min-width: 90px",
                         min: 0.01, step: "0.01",
                         placeholder: "0.00"
+                    - if @grade_defaults&.dig(log.id).nil? && log.client&.grade.present?
+                      small.text-warning No price set for Grade #{log.client.grade}
 
         .row.mt-4.g-2
           .col-6.col-md-4

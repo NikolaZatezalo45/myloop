@@ -3,9 +3,16 @@ class Admin::InvoicesController < ApplicationController
   before_action :ensure_admin!
 
   def index
-    @invoices = Invoice.includes(:client)
-                       .where(business_id: current_user.business_id)
-                       .order(invoice_date: :desc)
+    scope = Invoice.includes(:client)
+                   .where(business_id: current_user.business_id)
+
+    scope = scope.search_query(params[:q])                        if params[:q].present?
+    scope = scope.by_payment_status(params[:payment_status])      if params[:payment_status].present?
+    scope = scope.by_send_status(params[:send_status])            if params[:send_status].present?
+    scope = scope.from_date(Date.parse(params[:from_date]))       if params[:from_date].present?
+    scope = scope.to_date(Date.parse(params[:to_date]))           if params[:to_date].present?
+
+    @pagy, @invoices = pagy(scope.order(updated_at: :desc), limit: 20)
   end
 
   def new
@@ -28,9 +35,15 @@ class Admin::InvoicesController < ApplicationController
 
     from  = Date.parse(ip[:from_date])
     to    = Date.parse(ip[:to_date]).end_of_day
+
+    paid_log_ids = InvoiceLog.joins(:invoice)
+                             .where(invoices: { payment_status: :paid })
+                             .pluck(:log_id)
+
     @logs = Log.where(client_id: client_ids)
                .where(clock_in: from..to)
                .where.not(clock_out: nil)
+               .where.not(id: paid_log_ids)
                .order(:clock_in)
                .includes(:user, :client)
 
@@ -39,6 +52,12 @@ class Admin::InvoicesController < ApplicationController
       @invoice_date   = ip[:invoice_date]
       @invoice_number = ip[:invoice_number]
       render :new and return
+    end
+
+    grade_prices = GradePrice.where(business_id: current_user.business_id).index_by(&:grade)
+    @grade_defaults = @logs.each_with_object({}) do |log, h|
+      grade = log.client&.grade
+      h[log.id] = grade_prices[grade]&.price
     end
 
     @invoice = Invoice.new(
@@ -101,10 +120,12 @@ class Admin::InvoicesController < ApplicationController
 
     ActiveRecord::Base.transaction do
       @invoice.update!(
-        invoice_number: invoice_params[:invoice_number],
-        invoice_date:   invoice_params[:invoice_date],
-        bill_to:        invoice_params[:bill_to],
-        status:         invoice_params[:status]
+        invoice_number:   invoice_params[:invoice_number],
+        invoice_date:     invoice_params[:invoice_date],
+        bill_to:          invoice_params[:bill_to],
+        send_status:      invoice_params[:send_status],
+        payment_status:   invoice_params[:payment_status],
+        amount_outstanding: invoice_params[:amount_outstanding].presence
       )
 
       (params[:logs] || {}).each do |log_id, data|
@@ -131,6 +152,23 @@ class Admin::InvoicesController < ApplicationController
               disposition: "inline"
   end
 
+  def send_email
+    @invoice = Invoice.includes(:business, invoice_logs: { log: [ :user, :client ] }).find(params[:id])
+    recipient = params[:recipient_email].to_s.strip
+
+    if recipient.blank?
+      redirect_to admin_invoice_path(@invoice), alert: "Please enter an email address." and return
+    end
+
+    InvoiceMailer.send_invoice(@invoice, recipient).deliver_now
+    new_status = @invoice.sent_via_whatsapp? ? :sent : :sent_via_email
+    @invoice.update!(send_status: new_status)
+    redirect_to admin_invoice_path(@invoice), notice: "Invoice emailed to #{recipient}."
+  rescue => e
+    Rails.logger.error "Email invoice send failed: #{e.message}"
+    redirect_to admin_invoice_path(@invoice), alert: "Could not send: #{e.message}"
+  end
+
   def send_whatsapp
     @invoice     = Invoice.includes(:business, invoice_logs: { log: [ :user, :client ] }).find(params[:id])
     to_number    = params[:recipient_phone].to_s.strip
@@ -140,11 +178,30 @@ class Admin::InvoicesController < ApplicationController
     end
 
     InvoiceWhatsappService.new(@invoice, to_number).send_invoice
-    @invoice.update!(status: :sent) if @invoice.draft?
+    @invoice.update!(send_status: :sent_via_whatsapp) if @invoice.ready?
     redirect_to admin_invoice_path(@invoice), notice: "Invoice sent to #{to_number} on WhatsApp."
   rescue => e
     Rails.logger.error "WhatsApp invoice send failed: #{e.message}"
     redirect_to admin_invoice_path(@invoice), alert: "Could not send: #{e.message}"
+  end
+
+  def destroy
+    @invoice = Invoice.find(params[:id])
+    @invoice.destroy!
+    redirect_to admin_invoices_path, notice: "Invoice #{@invoice.invoice_number} deleted."
+  end
+
+  def mark_as_paid
+    @invoice = Invoice.find(params[:id])
+    @invoice.update!(payment_status: :paid, amount_outstanding: nil)
+    redirect_to admin_invoices_path, notice: "Invoice #{@invoice.invoice_number} marked as paid."
+  end
+
+  def mark_as_partially_paid
+    @invoice = Invoice.find(params[:id])
+    @invoice.update!(payment_status: :partially_paid,
+                     amount_outstanding: params[:amount_outstanding].presence)
+    redirect_to admin_invoices_path, notice: "Invoice #{@invoice.invoice_number} marked as partially paid."
   end
 
   # ── Add sessions to existing invoice ────────────────────────────────────────
@@ -169,16 +226,26 @@ class Admin::InvoicesController < ApplicationController
     to   = Date.parse(ip[:to_date]).end_of_day
 
     existing_log_ids = @invoice.invoice_logs.map(&:log_id)
+    paid_log_ids = InvoiceLog.joins(:invoice)
+                             .where(invoices: { payment_status: :paid })
+                             .pluck(:log_id)
+
     @logs = Log.where(client_id: client_ids)
                .where(clock_in: from..to)
                .where.not(clock_out: nil)
-               .where.not(id: existing_log_ids)
+               .where.not(id: existing_log_ids + paid_log_ids)
                .order(:clock_in)
                .includes(:user, :client)
 
     if @logs.empty?
       flash.now[:alert] = "No new sessions found. They may already be on this invoice."
       render :add_sessions and return
+    end
+
+    grade_prices = GradePrice.where(business_id: current_user.business_id).index_by(&:grade)
+    @grade_defaults = @logs.each_with_object({}) do |log, h|
+      grade = log.client&.grade
+      h[log.id] = grade_prices[grade]&.price
     end
   end
 
@@ -220,7 +287,8 @@ class Admin::InvoicesController < ApplicationController
   private
 
   def invoice_params
-    params.require(:invoice).permit(:invoice_number, :invoice_date, :bill_to, :client_id, :status)
+    params.require(:invoice).permit(:invoice_number, :invoice_date, :bill_to, :client_id,
+                                    :send_status, :payment_status, :amount_outstanding)
   end
 
   def preview_params

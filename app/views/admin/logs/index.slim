@@ -14,11 +14,11 @@
             = f.label :end_date, "End Date", class: "form-label"
             = f.date_field :end_date, class: "form-control", value: @end_date
           .col-12.col-md-2.mb-3.mb-md-0
-            = f.label :employee_id, "Employee", class: "form-label"
-            = f.collection_select :employee_id, @employees, :id, :full_name, { prompt: "All Employees", selected: @employee_id }, class: "form-control"
+            = f.label :employee_id, "Tutor", class: "form-label"
+            = f.collection_select :employee_id, @employees, :id, :full_name, { prompt: "All Tutors", selected: @employee_id }, class: "form-control"
           .col-12.col-md-2.mb-3.mb-md-0
-            = f.label :client_id, "Client", class: "form-label"
-            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "All Clients", selected: @client_id }, class: "form-control"
+            = f.label :client_id, "Student", class: "form-label"
+            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "All Students", selected: @client_id }, class: "form-control"
           .col-12.col-md-2.mb-3.mb-md-0
             = f.label :confirmed_by_supervisor, "Status", class: "form-label"
             = f.select :confirmed_by_supervisor, [["All", ""], ["Confirmed", "true"], ["Denied", "false"], ["Pending", "nil"]], { selected: params[:confirmed_by_supervisor] }, class: "form-control"
@@ -35,10 +35,10 @@
             .card.shadow-sm.mb-3 class=("status-#{log.confirmed_by_supervisor.nil? ? 'pending' : (log.confirmed_by_supervisor ? 'confirmed' : 'denied')}")
               .card-body
                 p
-                  strong Employee: 
+                  strong Tutor:
                   | #{log.user.full_name}
                 p
-                  strong Client: 
+                  strong Student:
                   | #{log.client&.full_name || "N/A"}
                 p
                   strong Clock In: 
@@ -69,8 +69,8 @@
             table.table.table-striped.table-bordered
               thead
                 tr
-                  th Employee
-                  th Client
+                  th Tutor
+                  th Student
                   th Clock In
                   th Clock Out
                   th Status

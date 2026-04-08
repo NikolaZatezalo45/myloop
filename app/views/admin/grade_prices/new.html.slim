@@ -1,0 +1,26 @@
+.container
+  .row.justify-content-center
+    .col-md-6
+      .card.shadow-sm
+        .card-body
+          h2.text-center.mb-4 Add Grade Price
+
+          - if @grade_price.errors.any?
+            .alert.alert-danger
+              ul.mb-0
+                - @grade_price.errors.full_messages.each do |msg|
+                  li = msg
+
+          = form_with model: [:admin, @grade_price], data: { turbo: false } do |f|
+            .mb-3
+              = f.label :grade, "Grade", class: "form-label"
+              = f.select :grade,
+                  (1..12).map { |g| ["Grade #{g}", g] },
+                  { include_blank: "— Select grade —" },
+                  class: "form-select"
+            .mb-3
+              = f.label :price, "Price (R)", class: "form-label"
+              = f.number_field :price, class: "form-control", min: 0.01, step: "0.01", placeholder: "0.00"
+            .d-flex.gap-2
+              = f.submit "Save Price", class: "btn btn-primary"
+              = link_to "Cancel", admin_grade_prices_path, class: "btn btn-secondary"

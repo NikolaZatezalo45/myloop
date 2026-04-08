@@ -1,6 +1,8 @@
 class User < ApplicationRecord
   acts_as_paranoid
 
+  GRADES = (1..12).to_a.freeze
+
   SUBJECTS = [
     "English",
     "Afrikaans",
@@ -34,6 +36,7 @@ class User < ApplicationRecord
   before_save :normalize_cell_number
 
   # Validations
+  validates :grade, inclusion: { in: GRADES }, allow_nil: true
   validates :full_name, presence: true
   validates :full_name, uniqueness: { scope: :business_id }, if: -> { business.present? }
   validates :cell_number, presence: true

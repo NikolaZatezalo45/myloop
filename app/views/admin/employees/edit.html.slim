@@ -3,7 +3,7 @@
     .col-md-8
       .card.mb-4.shadow-sm
         .card-body
-          h1.text-center.mb-4 Edit Employee
+          h1.text-center.mb-4 Edit Tutor
 
           - if @employee.errors.any?
             .alert.alert-danger
@@ -35,7 +35,7 @@
               object: @employee,
               url: admin_business_employee_path(@business, @employee),
               modal_title: "Confirm Deletion",
-              modal_message: "Are you sure you want to delete this employee? If you do, all assignments with their clients will be reset. You can still restore this employee throught the dashbaord.",
-              modal_button_text: "Delete employee",
+              modal_message: "Are you sure you want to delete this tutor? If you do, all assignments with their students will be reset. You can still restore this tutor through the dashboard.",
+              modal_button_text: "Delete tutor",
               modal_method: :delete,
               modal_button_class: "btn btn-danger"

@@ -10,10 +10,23 @@
             label.form-label Bill To
             = text_field_tag "invoice[bill_to]", @invoice.billed_to, class: "form-control"
           .col-sm-6
-            label.form-label Status
-            = select_tag "invoice[status]",
-                options_for_select(Invoice.statuses.keys.map { |s| [s.capitalize, s] }, @invoice.status),
+            label.form-label Send Status
+            = select_tag "invoice[send_status]",
+                options_for_select([["Ready", "ready"], ["Sent via Email", "sent_via_email"], ["Sent via WhatsApp", "sent_via_whatsapp"], ["Sent (Both)", "sent"]], @invoice.send_status),
                 class: "form-select"
+
+        .row.mb-3
+          .col-sm-6
+            label.form-label Payment Status
+            = select_tag "invoice[payment_status]",
+                options_for_select([["Unpaid", "unpaid"], ["Partially Paid", "partially_paid"], ["Paid", "paid"]], @invoice.payment_status),
+                class: "form-select"
+          .col-sm-6
+            label.form-label Amount Outstanding (R)
+            = number_field_tag "invoice[amount_outstanding]", @invoice.amount_outstanding,
+                class: "form-control",
+                min: 0, step: "0.01",
+                placeholder: "Leave blank if fully unpaid or paid"
 
         .row.mb-3
           .col-sm-6
@@ -31,7 +44,7 @@
               tr
                 th Student
                 th Date
-                th Employee
+                th Tutor
                 th Subject
                 th Clock In
                 th Clock Out

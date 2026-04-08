@@ -1,35 +1,93 @@
 .container
   .card.shadow-sm
     .card-body
-      h2.text-center.mb-4 Invoices
+      .d-flex.justify-content-between.align-items-center.mb-4
+        h2.mb-0 Invoices
+        = link_to "New Invoice", new_admin_invoice_path, class: "btn btn-primary"
 
-      .d-grid.mb-4
-        = link_to "New Invoice", new_admin_invoice_path, class: "btn btn-primary btn-lg w-100"
+      / Filter bar
+      = form_with url: admin_invoices_path, method: :get, data: { turbo: false } do |f|
+        .row.g-2.mb-2
+          .col-12.col-md-4
+            = text_field_tag :q, params[:q],
+                class: "form-control",
+                placeholder: "Search invoice # or student…"
+          .col-6.col-md-2
+            = select_tag :payment_status,
+                options_for_select([["All payments", ""], ["Unpaid", "unpaid"], ["Partially paid", "partially_paid"], ["Paid", "paid"]], params[:payment_status]),
+                class: "form-select"
+          .col-6.col-md-2
+            = select_tag :send_status,
+                options_for_select([["All send statuses", ""], ["Ready", "ready"], ["Sent via Email", "sent_via_email"], ["Sent via WhatsApp", "sent_via_whatsapp"], ["Sent (Both)", "sent"]], params[:send_status]),
+                class: "form-select"
+          .col-6.col-md-2
+            = date_field_tag :from_date, params[:from_date], class: "form-control", placeholder: "From date"
+          .col-6.col-md-2
+            = date_field_tag :to_date, params[:to_date], class: "form-control", placeholder: "To date"
+        .row.g-2.mb-3
+          .col-auto
+            = submit_tag "Apply", class: "btn btn-outline-primary btn-sm"
+          .col-auto
+            = link_to "Clear", admin_invoices_path, class: "btn btn-outline-secondary btn-sm"
+
+      / Active filter summary
+      - active_filters = []
+      - active_filters << "\"#{params[:q]}\"" if params[:q].present?
+      - active_filters << params[:payment_status].humanize if params[:payment_status].present?
+      - active_filters << params[:send_status].humanize.gsub("Via", "via") if params[:send_status].present?
+      - active_filters << "from #{Date.parse(params[:from_date]).strftime('%d %b %Y')}" if params[:from_date].present?
+      - active_filters << "to #{Date.parse(params[:to_date]).strftime('%d %b %Y')}" if params[:to_date].present?
+      - if active_filters.any?
+        p.text-muted.small.mb-3
+          | Showing #{@pagy.count} #{@pagy.count == 1 ? 'invoice' : 'invoices'} &middot; filtered by: #{active_filters.join(' · ')}
 
       - if @invoices.any?
         .table-responsive
-          table.table.table-striped.table-bordered
+          table.table.table-striped.table-bordered.align-middle
             thead
               tr
                 th Invoice #
-                th Client
+                th Student
                 th Date
                 th Total
-                th Status
+                th Send Status
+                th Payment Status
                 th Actions
             tbody
               - @invoices.each do |invoice|
-                - badge_class = { "draft" => "warning", "sent" => "primary", "paid" => "success" }[invoice.status]
+                - send_badge = { "ready" => "secondary", "sent_via_email" => "primary", "sent_via_whatsapp" => "success", "sent" => "purple" }[invoice.send_status]
+                - pay_badge  = { "unpaid" => "danger", "partially_paid" => "warning", "paid" => "success" }[invoice.payment_status]
+                - send_label = invoice.send_status.humanize.gsub("Via", "via")
                 tr
                   td = invoice.invoice_number
                   td = invoice.billed_to
                   td = invoice.invoice_date.strftime("%d %b %Y")
                   td = number_to_currency(invoice.total, unit: "R ", separator: ".", delimiter: ",")
                   td
-                    span class="badge bg-#{badge_class}" = invoice.status.capitalize
-                  td.d-flex.gap-2
-                    = link_to "View", admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm"
-                    = link_to "Edit", edit_admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm"
+                    - if send_badge == "purple"
+                      span.badge style="background-color: #6f42c1" = send_label
+                    - else
+                      span class="badge bg-#{send_badge}" = send_label
+                  td
+                    - if invoice.partially_paid? && invoice.amount_outstanding.present?
+                      span class="badge bg-#{pay_badge}"
+                        | #{number_to_currency(invoice.amount_outstanding, unit: 'R ', separator: '.', delimiter: ',')} outstanding
+                    - else
+                      span class="badge bg-#{pay_badge}" = invoice.payment_status.humanize
+                  td style="min-width: 110px"
+                    .d-flex.gap-1.mb-1
+                      = link_to "View", admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm flex-fill px-2"
+                      = link_to "Edit", edit_admin_invoice_path(invoice), class: "btn btn-outline-secondary btn-sm flex-fill px-2"
+                    - unless invoice.paid?
+                      = button_to "Mark Paid", mark_as_paid_admin_invoice_path(invoice), method: :patch, class: "btn btn-outline-success btn-sm w-100 px-2", data: { turbo: false }
+
+        - if @pagy.pages > 1
+          .d-flex.justify-content-center.mt-3
+            = pagy_bootstrap_nav(@pagy)
+
       - else
         .alert.alert-warning.text-center.mt-3
-          p No invoices yet.
+          - if active_filters.any?
+            p No invoices match your filters.
+          - else
+            p No invoices yet.

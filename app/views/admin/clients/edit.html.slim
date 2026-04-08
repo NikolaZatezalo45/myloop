@@ -3,7 +3,7 @@
     .col-md-8
       .card.mb-4.shadow-sm
         .card-body
-          h1.text-center.mb-4 Edit Client
+          h1.text-center.mb-4 Edit Student
 
           - if @client.errors.any?
             .alert.alert-danger
@@ -15,7 +15,12 @@
           = simple_form_for [:admin, @business, @client], url: admin_business_client_path(@business, @client), method: :patch, data: { turbo: false } do |f|
             = f.input :full_name, label: "Full Name", autofocus: true
             = f.input :cell_number, label: "Cell Number", input_html: { inputmode: "numeric", pattern: "[0-9]*", autocomplete: "off" }
-            = f.input :supervisor_cell_number, label: "Supervisor Number", input_html: { class: "form-control" }
+            = f.input :supervisor_cell_number, label: "Parent cell number", input_html: { class: "form-control" }
+            = f.input :parent_email, label: "Parent email", required: false, input_html: { class: "form-control", type: "email" }
+            = f.input :grade, label: "Grade", as: :select,
+                collection: (1..12).map { |g| ["Grade #{g}", g] },
+                include_blank: "— Select grade —",
+                input_html: { class: "form-select" }
 
             .d-grid
               = f.button :submit, "Save Changes", class: "btn btn-primary"
@@ -29,7 +34,7 @@
               object: @client,
               url: admin_business_client_path(@business, @client),
               modal_title: "Confirm Deletion",
-              modal_message: "Are you sure you want to delete this client? If you do, all assignments with their employees will be reset. You can still restore this client throught the dashbaord.",
-              modal_button_text: "Delete client",
+              modal_message: "Are you sure you want to delete this student? If you do, all assignments with their tutors will be reset. You can still restore this student through the dashboard.",
+              modal_button_text: "Delete student",
               modal_method: :delete,
               modal_button_class: "btn btn-danger"

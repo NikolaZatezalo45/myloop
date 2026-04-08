@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_03_31_044511) do
+ActiveRecord::Schema[7.2].define(version: 2026_04_08_190519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -77,6 +77,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_31_044511) do
     t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
+  create_table "grade_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "grade", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.uuid "business_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_id", "grade"], name: "index_grade_prices_on_business_id_and_grade", unique: true
+  end
+
   create_table "invoice_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "invoice_id", null: false
     t.uuid "log_id", null: false
@@ -91,12 +100,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_31_044511) do
   create_table "invoices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "invoice_number", null: false
     t.date "invoice_date", null: false
-    t.integer "status", default: 0, null: false
     t.uuid "client_id"
     t.uuid "business_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "bill_to"
+    t.string "ozow_transaction_id"
+    t.integer "send_status", default: 0, null: false
+    t.integer "payment_status", default: 0, null: false
+    t.decimal "amount_outstanding", precision: 10, scale: 2
     t.index ["business_id"], name: "index_invoices_on_business_id"
     t.index ["client_id"], name: "index_invoices_on_client_id"
     t.index ["invoice_number"], name: "index_invoices_on_invoice_number", unique: true
@@ -132,6 +144,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_31_044511) do
     t.datetime "deleted_at"
     t.string "email"
     t.string "subjects", default: [], array: true
+    t.integer "grade"
+    t.string "parent_email"
     t.index ["business_id"], name: "index_users_on_business_id"
     t.index ["cell_number"], name: "index_users_on_cell_number", unique: true
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
@@ -143,6 +157,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_31_044511) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "employees_clients", "users", column: "client_id"
   add_foreign_key "employees_clients", "users", column: "employee_id"
+  add_foreign_key "grade_prices", "businesses"
   add_foreign_key "invoice_logs", "invoices"
   add_foreign_key "invoice_logs", "logs"
   add_foreign_key "invoices", "businesses"

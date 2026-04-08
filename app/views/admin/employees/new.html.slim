@@ -3,7 +3,7 @@
     .col-md-8
       .card.mb-4.shadow-sm
         .card-body
-          h1.text-center Add a new employee
+          h1.text-center Add a new tutor
           - if @employee.errors.any?
             .alert.alert-danger
               h4.alert-heading Form errors
@@ -21,4 +21,4 @@
               = f.telephone_field :cell_number, class: "form-control"
 
             .d-grid
-              = f.submit "Add employee", class: "btn btn-primary"
+              = f.submit "Add tutor", class: "btn btn-primary"

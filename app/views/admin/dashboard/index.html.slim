@@ -39,10 +39,10 @@
             class: "btn btn-secondary px-4 py-2 fw-bold")
 
 
-    / Employees Card
+    / Tutors Card
     .col-md-8
       .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
-        h3 class=(@deleted ? "text-danger" : "") Employees
+        h3 class=(@deleted ? "text-danger" : "") Tutors
         - if @employees.any?
           ul.list-group
             - @employees.each do |employee|
@@ -54,23 +54,23 @@
                     object: employee,
                     url: restore_admin_business_employee_path(@business, employee),
                     modal_title: "Confirm Restore",
-                    modal_message: "Are you sure you want to restore this employee?",
-                    modal_button_text: "Restore Employee",
+                    modal_message: "Are you sure you want to restore this tutor?",
+                    modal_button_text: "Restore Tutor",
                     modal_method: :patch,
                     modal_button_class: "btn btn-success"
                 - else
                   = link_to "Edit", edit_admin_business_employee_path(@business, employee), class: "btn btn-sm btn-secondary flex-shrink-0"
         - else
-          p.text-secondary No employees yet.
+          p.text-secondary No tutors yet.
 
         - unless @deleted
           .d-grid.mt-3
-            = link_to "Add employee", new_admin_business_employee_path(@business), class: "btn btn-primary btn-block"
+            = link_to "Add tutor", new_admin_business_employee_path(@business), class: "btn btn-primary btn-block"
 
-    / Clients Card
+    / Students Card
     .col-md-8
       .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
-        h3 class=(@deleted ? "text-danger" : "") Clients
+        h3 class=(@deleted ? "text-danger" : "") Students
         - if @clients.any?
           ul.list-group
             - @clients.each do |client|
@@ -82,34 +82,34 @@
                     object: client,
                     url: restore_admin_business_client_path(@business, client),
                     modal_title: "Confirm Restore",
-                    modal_message: "Are you sure you want to restore this client?",
-                    modal_button_text: "Restore Client",
+                    modal_message: "Are you sure you want to restore this student?",
+                    modal_button_text: "Restore Student",
                     modal_method: :patch,
                     modal_button_class: "btn btn-success"
                 - else
                   = link_to "Edit", edit_admin_business_client_path(@business, client), class: "btn btn-sm btn-secondary flex-shrink-0"
         - else
-          p.text-secondary No clients yet. Add some to start tracking lessons.
+          p.text-secondary No students yet. Add some to start tracking lessons.
 
         - unless @deleted
           .d-grid.mt-3
-            = link_to "Add clients", new_admin_business_client_path(@business), class: "btn btn-primary btn-block"
+            = link_to "Add student", new_admin_business_client_path(@business), class: "btn btn-primary btn-block"
 
     / Assignments Card
     - unless @deleted
       .col-md-8
         .card.p-4.shadow-sm class=(@deleted ? "bg-light-red" : "")
           h3 class=(@deleted ? "text-danger" : "") Manage Assignments
-          p.text-secondary Assign clients to employees.
+          p.text-secondary Assign students to tutors.
           .d-grid
-            = link_to "Assign clients", admin_business_assignments_path(@business), class: "btn btn-success btn-block"
+            = link_to "Assign students", admin_business_assignments_path(@business), class: "btn btn-success btn-block"
 
     / Invoices Card
     - unless @deleted
       .col-md-8
         .card.p-4.shadow-sm
           h3 Invoices
-          p.text-secondary Generate and manage invoices for client sessions.
+          p.text-secondary Generate and manage invoices for student sessions.
           .d-flex.gap-2
             = link_to "View Invoices", admin_invoices_path, class: "btn btn-outline-primary"
             = link_to "New Invoice", new_admin_invoice_path, class: "btn btn-primary"

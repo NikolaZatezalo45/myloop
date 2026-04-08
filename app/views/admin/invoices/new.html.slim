@@ -11,14 +11,10 @@
 
         .mb-3
           label.form-label Students
-          .border.rounded.p-3
-            - if @clients.any?
-              - @clients.each do |client|
-                .form-check
-                  = check_box_tag "invoice[client_ids][]", client.id, false, class: "form-check-input", id: "client_#{client.id}"
-                  = label_tag "client_#{client.id}", client.full_name, class: "form-check-label"
-            - else
-              p.text-muted.mb-0 No students found.
+          select name="invoice[client_ids][]" multiple="multiple" data-controller="tom-select" class="form-control"
+            - @clients.each do |client|
+              - label = client.grade ? "#{client.full_name} · Grade #{client.grade}" : client.full_name
+              option value=client.id = label
 
         .row.mb-3
           .col

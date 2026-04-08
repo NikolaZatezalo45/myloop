@@ -15,7 +15,7 @@ class Admin::ClientsController < ApplicationController
 
     if @client.save
       send_pin_to_client
-      redirect_to admin_business_dashboard_path(@business), notice: "Client added successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Student added successfully!"
     else
       render :new
     end
@@ -26,7 +26,7 @@ class Admin::ClientsController < ApplicationController
 
   def update
     if @client.update(client_params)
-      redirect_to admin_business_dashboard_path(@business), notice: "Client updated successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Student updated successfully!"
     else
       render :edit
     end
@@ -35,17 +35,17 @@ class Admin::ClientsController < ApplicationController
   def destroy
     if @client.destroy # Soft delete the client
       EmployeesClient.where(client_id: @client.id).destroy_all
-      redirect_to admin_business_dashboard_path(@business), notice: "Client deleted successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Student deleted successfully!"
     else
-      redirect_to admin_business_dashboard_path(@business), alert: "Failed to delete the employee."
+      redirect_to admin_business_dashboard_path(@business), alert: "Failed to delete the student."
     end
   end
 
   def restore
     if @client.restore
-      redirect_to admin_business_dashboard_path(@business), notice: "Client restored successfully!"
+      redirect_to admin_business_dashboard_path(@business), notice: "Student restored successfully!"
     else
-      redirect_to admin_business_dashboard_path(@business), alert: "Failed to restore the client."
+      redirect_to admin_business_dashboard_path(@business), alert: "Failed to restore the student."
     end
   end
 
@@ -66,7 +66,7 @@ class Admin::ClientsController < ApplicationController
   end
 
   def client_params
-    params.require(:user).permit(:full_name, :cell_number, :supervisor_cell_number)
+    params.require(:user).permit(:full_name, :cell_number, :supervisor_cell_number, :grade, :parent_email)
   end
 
   def generate_pin

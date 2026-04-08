@@ -22,7 +22,7 @@
               b= @recent_log.clock_in.in_time_zone("Pretoria").strftime("%d %b %Y, %H:%M")
         - else
           = form_with url: logs_path, method: :post, class: "w-100", data: { turbo: false } do |f|
-            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "Choose a Client", selected: params[:selected_client_id] }, class: "form-control enhanced-dropdown mb-3"
+            = f.collection_select :client_id, @clients, :id, :full_name, { prompt: "Choose a Student", selected: params[:selected_client_id] }, class: "form-control enhanced-dropdown mb-3"
             - employee_subjects = current_user.subjects.presence || User::SUBJECTS
             = f.select :subject, [["— Select subject —", ""]] + employee_subjects, {}, class: "form-control enhanced-dropdown", required: true
             .svg-container.mt-3

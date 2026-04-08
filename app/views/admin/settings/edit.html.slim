@@ -43,3 +43,46 @@
             = link_to "Back to Dashboard", admin_business_dashboard_path(@business), class: "btn btn-secondary w-100"
           .col-6
             = f.submit "Save Settings", class: "btn btn-primary w-100"
+
+      hr.my-4
+
+      h5.mb-3 Grade Prices
+
+      - if @grade_prices.any?
+        .table-responsive.mb-3
+          table.table.table-sm.table-bordered.align-middle
+            thead.table-light
+              tr
+                th Grade
+                th Price (R)
+                th style="width: 1%"
+            tbody
+              - @grade_prices.each do |gp|
+                tr
+                  td = gp.grade_label
+                  td = number_to_currency(gp.price, unit: "R ", separator: ".", delimiter: ",")
+                  td.d-flex.gap-1
+                    = link_to "Edit", edit_admin_grade_price_path(gp), class: "btn btn-outline-secondary btn-sm"
+                    = button_to "×", admin_grade_price_path(gp), method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        data: { turbo_confirm: "Remove price for #{gp.grade_label}?" }
+      - else
+        p.text-muted.mb-3 No grade prices set yet.
+
+      - available_grades = (1..12).to_a - @grade_prices.map(&:grade)
+      - if available_grades.any?
+        = form_with model: [:admin, @grade_price], data: { turbo: false } do |f|
+          .row.g-2.align-items-end
+            .col-sm-4
+              = f.label :grade, "Grade", class: "form-label"
+              = f.select :grade,
+                  available_grades.map { |g| ["Grade #{g}", g] },
+                  { include_blank: "— Select —" },
+                  class: "form-select"
+            .col-sm-4
+              = f.label :price, "Price (R)", class: "form-label"
+              = f.number_field :price, class: "form-control", min: 0.01, step: "0.01", placeholder: "0.00"
+            .col-sm-4
+              = f.submit "Add Price", class: "btn btn-outline-primary w-100"
+      - else
+        p.text-muted.small All grades (1–12) have prices set.

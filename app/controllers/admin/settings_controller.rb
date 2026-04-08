@@ -4,6 +4,8 @@ class Admin::SettingsController < ApplicationController
 
   def edit
     @business = current_user.business
+    @grade_prices = @business.grade_prices.order(:grade)
+    @grade_price = @business.grade_prices.build
   end
 
   def update

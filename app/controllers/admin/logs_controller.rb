@@ -42,7 +42,7 @@ class Admin::LogsController < ApplicationController
     @log = find_log
 
     unless @log.confirmed_by_supervisor.nil?
-      flash[:alert] = "This log has already been answered by the supervisor and cannot be modified or resent."
+      flash[:alert] = "This log has already been answered by the parent and cannot be modified or resent."
       redirect_to admin_logs_path and return
     end
 

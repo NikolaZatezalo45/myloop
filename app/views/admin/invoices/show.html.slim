@@ -5,9 +5,18 @@
   .card.shadow-sm
     .card-body
       h2.text-center.mb-1 = @invoice.invoice_number
-      .text-center.mb-4
-        - badge_class = { "draft" => "warning", "sent" => "primary", "paid" => "success" }[@invoice.status]
-        span class="badge bg-#{badge_class}" = @invoice.status.capitalize
+      .text-center.mb-4.d-flex.justify-content-center.gap-2
+        - send_badge = { "ready" => "secondary", "sent_via_email" => "primary", "sent_via_whatsapp" => "success", "sent" => "purple" }[@invoice.send_status]
+        - pay_badge  = { "unpaid" => "danger", "partially_paid" => "warning", "paid" => "success" }[@invoice.payment_status]
+        - send_label = @invoice.send_status.humanize.gsub("Via", "via")
+        - if send_badge == "purple"
+          span.badge style="background-color: #6f42c1" = send_label
+        - else
+          span class="badge bg-#{send_badge}" = send_label
+        span class="badge bg-#{pay_badge}" = @invoice.payment_status.humanize
+        - if @invoice.partially_paid? && @invoice.amount_outstanding.present?
+          span.badge.bg-warning.text-dark
+            | Outstanding: #{number_to_currency(@invoice.amount_outstanding, unit: 'R ', separator: '.', delimiter: ',')}
 
       .row.mb-4
         .col-sm-6
@@ -28,7 +37,7 @@
             tr
               th Student
               th Date
-              th Employee
+              th Tutor
               th Subject
               th Clock In
               th Clock Out
@@ -54,18 +63,53 @@
               td.text-end
                 strong = number_to_currency(@invoice.total, unit: "R ", separator: ".", delimiter: ",")
 
+      / Row 1 — navigation & management
       .row.mt-4.g-2
-        .col-12.col-md-2
+        .col-6.col-md-3
           = link_to "All Invoices", admin_invoices_path, class: "btn btn-secondary w-100"
-        .col-12.col-md-2
+        .col-6.col-md-3
           = link_to "Edit", edit_admin_invoice_path(@invoice), class: "btn btn-outline-secondary w-100"
-        .col-12.col-md-2
+        .col-6.col-md-3
           = link_to "Add Sessions", add_sessions_admin_invoice_path(@invoice), class: "btn btn-outline-secondary w-100"
-        .col-12.col-md-3
+        .col-6.col-md-3
+          = button_to "Delete", admin_invoice_path(@invoice), method: :delete,
+              class: "btn btn-outline-danger w-100",
+              data: { turbo_confirm: "Delete invoice #{@invoice.invoice_number}? This cannot be undone." }
+
+      / Row 2 — delivery actions
+      .row.mt-2.g-2
+        .col-12.col-md-4
           = link_to "Download PDF", download_admin_invoice_path(@invoice), class: "btn btn-primary w-100"
-        .col-12.col-md-3
+        .col-12.col-md-4
+          button.btn.btn-outline-primary.w-100 data-bs-toggle="modal" data-bs-target="#emailModal"
+            | Send by Email
+        .col-12.col-md-4
           button.btn.btn-success.w-100 data-bs-toggle="modal" data-bs-target="#whatsappModal"
             | Send on WhatsApp
+
+/ Email send modal
+#emailModal.modal.fade tabindex="-1" aria-labelledby="emailModalLabel" aria-hidden="true"
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5#emailModalLabel.modal-title Send Invoice by Email
+        button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+      = form_with url: send_email_admin_invoice_path(@invoice), method: :post, data: { turbo: false } do |f|
+        .modal-body
+          p.text-muted.mb-3
+            | The invoice PDF will be attached and sent to the recipient's email address.
+          .mb-3
+            label.form-label for="recipient_email" Recipient Email
+            = text_field_tag :recipient_email,
+                (@invoice.client&.email || @invoice.invoice_logs.first&.log&.client&.email),
+                id: "recipient_email",
+                class: "form-control",
+                placeholder: "e.g. parent@example.com",
+                type: "email",
+                required: true
+        .modal-footer
+          button.btn.btn-secondary type="button" data-bs-dismiss="modal" Cancel
+          = submit_tag "Send Now", class: "btn btn-primary"
 
 / WhatsApp send modal
 #whatsappModal.modal.fade tabindex="-1" aria-labelledby="whatsappModalLabel" aria-hidden="true"
